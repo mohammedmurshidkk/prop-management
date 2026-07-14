@@ -1,0 +1,99 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Menu, KeyRound, LogOut, UserCog } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { NAV_ITEMS } from "@/components/app-shell/nav-config";
+import { createClient } from "@/lib/supabase/client";
+import { initials } from "@/lib/format";
+import type { Profile } from "@/lib/types/database";
+
+export function AppTopbar({ profile }: { profile: Profile }) {
+  const router = useRouter();
+
+  async function handleLogout() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.replace("/login");
+    router.refresh();
+  }
+
+  const items = NAV_ITEMS.filter((item) => !item.roles || item.roles.includes(profile.role));
+  const roleLabel = profile.role === "super_admin" ? "Super Admin" : profile.role === "admin" ? "Owner / Admin" : "Caretaker";
+
+  return (
+    <header className="flex h-14 shrink-0 items-center justify-between border-b bg-background/80 px-4 backdrop-blur supports-backdrop-filter:bg-background/60 sm:px-6">
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button variant="ghost" size="icon" className="md:hidden">
+            <Menu className="size-5" />
+          </Button>
+        </SheetTrigger>
+        <SheetContent side="left" className="w-64 p-0">
+          <nav className="flex flex-col gap-1 p-3 pt-10">
+            {items.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent"
+              >
+                <item.icon className="size-4.5" />
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </SheetContent>
+      </Sheet>
+
+      <div className="hidden md:block" />
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 hover:bg-accent">
+            <Avatar className="size-8">
+              <AvatarFallback className="bg-primary text-primary-foreground text-xs">
+                {initials(profile.full_name)}
+              </AvatarFallback>
+            </Avatar>
+            <span className="hidden text-left text-sm leading-tight sm:block">
+              <span className="block font-medium">{profile.full_name}</span>
+              <span className="block text-xs text-muted-foreground">{roleLabel}</span>
+            </span>
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuLabel className="font-normal">
+            <div className="text-sm font-medium">{profile.full_name}</div>
+            <div className="text-xs text-muted-foreground">{roleLabel}</div>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link href="/profile">
+              <UserCog className="size-4" /> Profile
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/profile?tab=password">
+              <KeyRound className="size-4" /> Change password
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="destructive" onClick={handleLogout}>
+            <LogOut className="size-4" /> Log out
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </header>
+  );
+}
