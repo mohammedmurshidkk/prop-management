@@ -1,8 +1,10 @@
 import { Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 export function AIComingSoonBadge({ label, className }: { label: string; className?: string }) {
+  const t = useTranslations("roadmap");
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -13,7 +15,7 @@ export function AIComingSoonBadge({ label, className }: { label: string; classNa
           )}
         >
           <Sparkles className="size-3" />
-          AI · Coming soon
+          AI · {t("comingSoon")}
         </span>
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
@@ -30,6 +32,7 @@ export function AIComingSoonCard({
   title: string;
   description: string;
 }) {
+  const t = useTranslations("roadmap");
   return (
     <div className="relative overflow-hidden rounded-xl border border-dashed border-accent bg-accent/30 p-5">
       <div className="flex items-start gap-3">
@@ -41,7 +44,7 @@ export function AIComingSoonCard({
             <h3 className="font-medium text-sm">{title}</h3>
             <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
               <Sparkles className="size-3" />
-              Coming soon
+              {t("comingSoon")}
             </span>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed">{description}</p>

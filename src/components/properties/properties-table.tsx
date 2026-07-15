@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { MoreHorizontal, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -24,7 +25,6 @@ import { StatusBadge } from "@/components/status-badge";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { PropertyForm } from "@/components/properties/property-form";
 import { EditPropertyDialog } from "@/components/properties/edit-property-dialog";
-import { EMIRATE_LABELS } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 import type { PropertyRow } from "@/lib/data/properties";
 import type { Profile } from "@/lib/types/database";
@@ -38,6 +38,10 @@ interface PropertiesTableProps {
 
 export function PropertiesTable({ data, currentUserId, isSuperAdmin, propertyHolders }: PropertiesTableProps) {
   const router = useRouter();
+  const t = useTranslations("properties");
+  const tCommon = useTranslations("common");
+  const tStatuses = useTranslations("statuses");
+  const tEmirates = useTranslations("emirates");
   const [addOpen, setAddOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<PropertyRow | null>(null);
   const [confirmTarget, setConfirmTarget] = React.useState<
@@ -63,11 +67,11 @@ export function PropertiesTable({ data, currentUserId, isSuperAdmin, propertyHol
     setConfirmTarget(null);
 
     if (error) {
-      toast.error("That didn't work", { description: error.message });
+      toast.error(t("errorGeneric"), { description: error.message });
       return;
     }
     toast.success(
-      action === "delete" ? "Property deleted" : action === "activate" ? "Property activated" : "Property marked inactive",
+      action === "delete" ? t("toastDeleted") : action === "activate" ? t("toastActivated") : t("toastDeactivated"),
     );
     router.refresh();
   }
@@ -75,30 +79,31 @@ export function PropertiesTable({ data, currentUserId, isSuperAdmin, propertyHol
   const columns: DataTableColumn<PropertyRow>[] = [
     {
       key: "name",
-      header: "Name",
+      header: t("columnName"),
       render: (row) => (
         <div>
           <div className="font-medium">{row.name}</div>
-          <div className="text-xs text-muted-foreground">{EMIRATE_LABELS[row.emirate]}</div>
+          <div className="text-xs text-muted-foreground">{tEmirates(row.emirate)}</div>
         </div>
       ),
     },
-    { key: "address", header: "Address", render: (row) => <span className="text-muted-foreground">{row.address}</span> },
-    { key: "caretaker", header: "Caretaker", render: (row) => row.caretakerName ?? "—" },
+    { key: "address", header: t("columnAddress"), render: (row) => <span className="text-muted-foreground">{row.address}</span> },
+    { key: "caretaker", header: t("columnCaretaker"), render: (row) => row.caretakerName ?? "—" },
     {
       key: "units",
-      header: "Units",
+      header: t("columnUnits"),
       render: (row) => (
         <span>
-          {row.totalUnits} total <span className="text-muted-foreground">· {row.occupiedUnits} occ / {row.vacantUnits} vac</span>
+          {t("unitsTotal", { count: row.totalUnits })}{" "}
+          <span className="text-muted-foreground">· {t("unitsOccVac", { occ: row.occupiedUnits, vac: row.vacantUnits })}</span>
         </span>
       ),
     },
-    { key: "status", header: "Status", render: (row) => <StatusBadge status={row.status} /> },
+    { key: "status", header: t("columnStatus"), render: (row) => <StatusBadge status={row.status} /> },
     {
       key: "actions",
       header: "",
-      className: "text-right",
+      className: "text-end",
       render: (row) => (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -107,18 +112,18 @@ export function PropertiesTable({ data, currentUserId, isSuperAdmin, propertyHol
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => setEditing(row)}>Edit</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setEditing(row)}>{tCommon("edit")}</DropdownMenuItem>
             {row.status === "inactive" ? (
               <DropdownMenuItem onClick={() => setConfirmTarget({ row, action: "activate" })}>
-                Activate
+                {tCommon("activate")}
               </DropdownMenuItem>
             ) : (
               <DropdownMenuItem onClick={() => setConfirmTarget({ row, action: "deactivate" })}>
-                Make inactive
+                {tCommon("deactivate")}
               </DropdownMenuItem>
             )}
             <DropdownMenuItem variant="destructive" onClick={() => setConfirmTarget({ row, action: "delete" })}>
-              Delete
+              {tCommon("delete")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -133,29 +138,29 @@ export function PropertiesTable({ data, currentUserId, isSuperAdmin, propertyHol
         columns={columns}
         getRowId={(row) => row.id}
         searchKeys={["name", "address"]}
-        searchPlaceholder="Search properties…"
+        searchPlaceholder={t("searchPlaceholder")}
         filters={[
           {
             key: "status",
-            label: "Status",
+            label: tCommon("status"),
             options: [
-              { value: "active", label: "Active" },
-              { value: "inactive", label: "Inactive" },
+              { value: "active", label: tStatuses("active") },
+              { value: "inactive", label: tStatuses("inactive") },
             ],
           },
         ]}
-        emptyMessage="No properties yet. Add your first property to get started."
+        emptyMessage={t("emptyMessage")}
         toolbarRight={
           <Dialog open={addOpen} onOpenChange={setAddOpen}>
             <DialogTrigger asChild>
               <Button>
-                <Plus className="size-4" /> Add Property
+                <Plus className="size-4" /> {t("addTitle")}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Add Property</DialogTitle>
-                <DialogDescription>You can attach photos and documents after saving.</DialogDescription>
+                <DialogTitle>{t("addTitle")}</DialogTitle>
+                <DialogDescription>{t("addDescription")}</DialogDescription>
               </DialogHeader>
               <PropertyForm
                 currentUserId={currentUserId}
@@ -184,20 +189,26 @@ export function PropertiesTable({ data, currentUserId, isSuperAdmin, propertyHol
         onOpenChange={(open) => !open && setConfirmTarget(null)}
         title={
           confirmTarget?.action === "delete"
-            ? "Delete this property?"
+            ? t("deleteTitle")
             : confirmTarget?.action === "activate"
-              ? "Activate this property?"
-              : "Make this property inactive?"
+              ? t("activateTitle")
+              : t("deactivateTitle")
         }
         description={
           confirmTarget?.action === "delete"
-            ? `${confirmTarget?.row.name} and all its units will be permanently deleted. This can't be undone.`
+            ? t("deleteDescription", { name: confirmTarget?.row.name ?? "" })
             : confirmTarget?.action === "activate"
-              ? `${confirmTarget?.row.name} will become visible across the portfolio again.`
-              : `${confirmTarget?.row.name} will be hidden from active listings. Units and tenants are untouched.`
+              ? t("activateDescription", { name: confirmTarget?.row.name ?? "" })
+              : t("deactivateDescription", { name: confirmTarget?.row.name ?? "" })
         }
         variant={confirmTarget?.action === "delete" ? "destructive" : confirmTarget?.action === "activate" ? "info" : "warning"}
-        confirmLabel={confirmTarget?.action === "delete" ? "Delete" : confirmTarget?.action === "activate" ? "Activate" : "Make inactive"}
+        confirmLabel={
+          confirmTarget?.action === "delete"
+            ? tCommon("delete")
+            : confirmTarget?.action === "activate"
+              ? tCommon("activate")
+              : tCommon("deactivate")
+        }
         loading={confirmLoading}
         onConfirm={handleConfirm}
       />

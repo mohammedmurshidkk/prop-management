@@ -1,10 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +31,7 @@ import { toast } from "sonner";
 import type { Profile } from "@/lib/types/database";
 
 export function ProfileTabs({ profile }: { profile: Profile }) {
+  const t = useTranslations("profile");
   const router = useRouter();
   const searchParams = useSearchParams();
   const defaultTab = searchParams.get("tab") === "password" ? "password" : "profile";
@@ -40,8 +43,8 @@ export function ProfileTabs({ profile }: { profile: Profile }) {
       className="max-w-xl"
     >
       <TabsList>
-        <TabsTrigger value="profile">Profile</TabsTrigger>
-        <TabsTrigger value="password">Change password</TabsTrigger>
+        <TabsTrigger value="profile">{t("tabDetails")}</TabsTrigger>
+        <TabsTrigger value="password">{t("tabPassword")}</TabsTrigger>
       </TabsList>
       <TabsContent value="profile" className="mt-6">
         <ProfileForm profile={profile} />
@@ -54,6 +57,7 @@ export function ProfileTabs({ profile }: { profile: Profile }) {
 }
 
 function ProfileForm({ profile }: { profile: Profile }) {
+  const t = useTranslations("profile");
   const router = useRouter();
   const [loading, setLoading] = React.useState(false);
 
@@ -72,10 +76,10 @@ function ProfileForm({ profile }: { profile: Profile }) {
     setLoading(false);
 
     if (error) {
-      toast.error("Couldn't update profile", { description: error.message });
+      toast.error(t("updateErrorTitle"), { description: error.message });
       return;
     }
-    toast.success("Profile updated");
+    toast.success(t("updateSuccess"));
     router.refresh();
   }
 
@@ -87,7 +91,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
             {initials(profile.full_name)}
           </AvatarFallback>
         </Avatar>
-        <div className="text-sm text-muted-foreground">Photo upload coming soon.</div>
+        <div className="text-sm text-muted-foreground">{t("photoUploadComingSoon")}</div>
       </div>
 
       <Form {...form}>
@@ -97,7 +101,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
             name="full_name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Full name</FormLabel>
+                <FormLabel>{t("fullName")}</FormLabel>
                 <FormControl>
                   <Input {...field} />
                 </FormControl>
@@ -110,7 +114,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
             name="phone"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Phone</FormLabel>
+                <FormLabel>{t("phone")}</FormLabel>
                 <FormControl>
                   <Input placeholder="+971 5X XXX XXXX" {...field} />
                 </FormControl>
@@ -120,7 +124,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
           />
           <Button type="submit" disabled={loading}>
             {loading && <Loader2 className="size-4 animate-spin" />}
-            Save changes
+            {t("saveChanges")}
           </Button>
         </form>
       </Form>
@@ -129,6 +133,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
 }
 
 function ChangePasswordForm() {
+  const t = useTranslations("profile");
   const [loading, setLoading] = React.useState(false);
 
   const form = useForm<ChangePasswordValues>({
@@ -143,10 +148,10 @@ function ChangePasswordForm() {
     setLoading(false);
 
     if (error) {
-      toast.error("Couldn't update password", { description: error.message });
+      toast.error(t("passwordUpdateErrorTitle"), { description: error.message });
       return;
     }
-    toast.success("Password updated");
+    toast.success(t("passwordUpdateSuccess"));
     form.reset();
   }
 
@@ -158,7 +163,7 @@ function ChangePasswordForm() {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>New password</FormLabel>
+              <FormLabel>{t("newPassword")}</FormLabel>
               <FormControl>
                 <Input type="password" autoComplete="new-password" {...field} />
               </FormControl>
@@ -171,7 +176,7 @@ function ChangePasswordForm() {
           name="confirmPassword"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Confirm new password</FormLabel>
+              <FormLabel>{t("confirmNewPassword")}</FormLabel>
               <FormControl>
                 <Input type="password" autoComplete="new-password" {...field} />
               </FormControl>
@@ -181,7 +186,7 @@ function ChangePasswordForm() {
         />
         <Button type="submit" disabled={loading}>
           {loading && <Loader2 className="size-4 animate-spin" />}
-          Update password
+          {t("updatePassword")}
         </Button>
       </form>
     </Form>

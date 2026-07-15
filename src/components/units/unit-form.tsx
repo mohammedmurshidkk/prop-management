@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -14,7 +15,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { SearchableSelect } from "@/components/searchable-select";
 import { AIComingSoonBadge } from "@/components/ai-coming-soon";
 import { createClient } from "@/lib/supabase/client";
-import { FURNISHING_OPTIONS, UNIT_STATUSES, unitSchema, type UnitValues } from "@/lib/validations/unit";
+import { FURNISHING_KEYS, FURNISHING_OPTIONS, UNIT_STATUSES, unitSchema, type UnitValues } from "@/lib/validations/unit";
 import type { Unit } from "@/lib/types/database";
 
 interface UnitFormProps {
@@ -26,6 +27,9 @@ interface UnitFormProps {
 
 export function UnitForm({ properties, unit, defaultPropertyId, onDone }: UnitFormProps) {
   const router = useRouter();
+  const t = useTranslations("units");
+  const tCommon = useTranslations("common");
+  const tStatuses = useTranslations("statuses");
   const [loading, setLoading] = React.useState(false);
 
   const form = useForm<UnitValues>({
@@ -65,10 +69,10 @@ export function UnitForm({ properties, unit, defaultPropertyId, onDone }: UnitFo
     setLoading(false);
 
     if (error) {
-      toast.error("Couldn't save unit", { description: error.message });
+      toast.error(t("errorSaveUnit"), { description: error.message });
       return;
     }
-    toast.success(unit ? "Unit updated" : "Unit created");
+    toast.success(unit ? t("toastUpdated") : t("toastCreated"));
     onDone();
     router.refresh();
   }
@@ -81,11 +85,11 @@ export function UnitForm({ properties, unit, defaultPropertyId, onDone }: UnitFo
           name="property_id"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Property</FormLabel>
+              <FormLabel>{t("fieldProperty")}</FormLabel>
               <SearchableSelect
                 value={field.value}
                 onChange={field.onChange}
-                placeholder="Select property…"
+                placeholder={t("selectProperty")}
                 options={properties.map((p) => ({ value: p.id, label: p.name }))}
               />
               <FormMessage />
@@ -98,9 +102,9 @@ export function UnitForm({ properties, unit, defaultPropertyId, onDone }: UnitFo
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Unit Name</FormLabel>
+                <FormLabel>{t("fieldName")}</FormLabel>
                 <FormControl>
-                  <Input placeholder="e.g. 12B" {...field} />
+                  <Input placeholder={t("unitNamePlaceholder")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -111,9 +115,9 @@ export function UnitForm({ properties, unit, defaultPropertyId, onDone }: UnitFo
             name="unit_no"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Unit No.</FormLabel>
+                <FormLabel>{t("fieldUnitNo")}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Optional" {...field} />
+                  <Input placeholder={tCommon("optional")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -126,9 +130,9 @@ export function UnitForm({ properties, unit, defaultPropertyId, onDone }: UnitFo
             name="floor"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Floor / Block</FormLabel>
+                <FormLabel>{t("fieldFloor")}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Optional" {...field} />
+                  <Input placeholder={tCommon("optional")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -139,9 +143,9 @@ export function UnitForm({ properties, unit, defaultPropertyId, onDone }: UnitFo
             name="size_sqft"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Size (sqft)</FormLabel>
+                <FormLabel>{t("fieldSize")}</FormLabel>
                 <FormControl>
-                  <Input type="number" placeholder="Optional" {...field} />
+                  <Input type="number" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -155,8 +159,8 @@ export function UnitForm({ properties, unit, defaultPropertyId, onDone }: UnitFo
             render={({ field }) => (
               <FormItem>
                 <div className="flex items-center gap-2">
-                  <FormLabel>Monthly Rent (AED)</FormLabel>
-                  <AIComingSoonBadge label="AI rent price suggestion based on nearby units — coming soon" />
+                  <FormLabel>{t("fieldRent")}</FormLabel>
+                  <AIComingSoonBadge label={t("aiRentSuggestionHint")} />
                 </div>
                 <FormControl>
                   <Input type="number" {...field} />
@@ -170,7 +174,7 @@ export function UnitForm({ properties, unit, defaultPropertyId, onDone }: UnitFo
             name="deposit_amount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Deposit (AED)</FormLabel>
+                <FormLabel>{t("fieldDeposit")}</FormLabel>
                 <FormControl>
                   <Input type="number" {...field} />
                 </FormControl>
@@ -184,12 +188,12 @@ export function UnitForm({ properties, unit, defaultPropertyId, onDone }: UnitFo
           name="status"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Status</FormLabel>
+              <FormLabel>{t("columnStatus")}</FormLabel>
               <SearchableSelect
                 value={field.value}
                 onChange={(v) => field.onChange(v)}
-                placeholder="Select status…"
-                options={UNIT_STATUSES.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))}
+                placeholder={t("selectStatus")}
+                options={UNIT_STATUSES.map((s) => ({ value: s, label: tStatuses(s) }))}
               />
               <FormMessage />
             </FormItem>
@@ -200,7 +204,7 @@ export function UnitForm({ properties, unit, defaultPropertyId, onDone }: UnitFo
           name="furnishings"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Furnishings</FormLabel>
+              <FormLabel>{t("fieldFurnishings")}</FormLabel>
               <div className="grid grid-cols-2 gap-2 rounded-lg border p-3">
                 {FURNISHING_OPTIONS.map((option) => {
                   const checked = field.value.includes(option);
@@ -214,7 +218,7 @@ export function UnitForm({ properties, unit, defaultPropertyId, onDone }: UnitFo
                           );
                         }}
                       />
-                      {option}
+                      {t(`furnishings.${FURNISHING_KEYS[option]}`)}
                     </label>
                   );
                 })}
@@ -226,7 +230,7 @@ export function UnitForm({ properties, unit, defaultPropertyId, onDone }: UnitFo
         <DialogFooter>
           <Button type="submit" disabled={loading}>
             {loading && <Loader2 className="size-4 animate-spin" />}
-            {unit ? "Save changes" : "Save Unit"}
+            {unit ? t("saveChanges") : t("saveUnit")}
           </Button>
         </DialogFooter>
       </form>

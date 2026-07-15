@@ -11,6 +11,17 @@ export const FURNISHING_OPTIONS = [
   "Washing Machine",
 ] as const;
 
+export const FURNISHING_KEYS: Record<(typeof FURNISHING_OPTIONS)[number], string> = {
+  "Fully Furnished": "fullyFurnished",
+  "Semi Furnished": "semiFurnished",
+  AC: "ac",
+  "Kitchen Appliances": "kitchenAppliances",
+  "Built-in Wardrobe": "builtInWardrobe",
+  "Sofa Set": "sofaSet",
+  "Dining Table": "diningTable",
+  "Washing Machine": "washingMachine",
+};
+
 export const UNIT_STATUSES = ["vacant", "occupied", "inactive"] as const;
 
 export const unitSchema = z.object({

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -45,13 +46,16 @@ export function DataTable<T>({
   columns,
   getRowId,
   searchKeys = [],
-  searchPlaceholder = "Search…",
+  searchPlaceholder,
   filters = [],
   pageSize = 10,
-  emptyMessage = "No records found.",
+  emptyMessage,
   onRowClick,
   toolbarRight,
 }: DataTableProps<T>) {
+  const tCommon = useTranslations("common");
+  const resolvedSearchPlaceholder = searchPlaceholder ?? tCommon("searchPlaceholder");
+  const resolvedEmptyMessage = emptyMessage ?? tCommon("noResults");
   const [query, setQuery] = React.useState("");
   const [activeFilters, setActiveFilters] = React.useState<Record<string, string>>({});
   const [page, setPage] = React.useState(1);
@@ -90,12 +94,12 @@ export function DataTable<T>({
         <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
           {searchKeys.length > 0 && (
             <div className="relative w-full sm:max-w-xs">
-              <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Search className="absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={searchPlaceholder}
-                className="pl-8"
+                placeholder={resolvedSearchPlaceholder}
+                className="ps-8"
               />
             </div>
           )}
@@ -109,7 +113,7 @@ export function DataTable<T>({
                 <SelectValue placeholder={filter.label} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All {filter.label}</SelectItem>
+                <SelectItem value="all">{tCommon("allOption", { label: filter.label })}</SelectItem>
                 {filter.options.map((option) => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
@@ -137,7 +141,7 @@ export function DataTable<T>({
             {pageRows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-28 text-center text-sm text-muted-foreground">
-                  {emptyMessage}
+                  {resolvedEmptyMessage}
                 </TableCell>
               </TableRow>
             ) : (
@@ -162,8 +166,11 @@ export function DataTable<T>({
       {filtered.length > pageSize && (
         <div className="flex items-center justify-between text-sm text-muted-foreground">
           <span>
-            Showing {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, filtered.length)} of{" "}
-            {filtered.length}
+            {tCommon("showingRange", {
+              from: (currentPage - 1) * pageSize + 1,
+              to: Math.min(currentPage * pageSize, filtered.length),
+              total: filtered.length,
+            })}
           </span>
           <div className="flex items-center gap-1">
             <Button
@@ -173,7 +180,7 @@ export function DataTable<T>({
               disabled={currentPage === 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
             >
-              <ChevronLeft className="size-4" />
+              <ChevronLeft className="size-4 rtl:rotate-180" />
             </Button>
             <span className="px-2">
               {currentPage} / {totalPages}
@@ -185,7 +192,7 @@ export function DataTable<T>({
               disabled={currentPage === totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             >
-              <ChevronRight className="size-4" />
+              <ChevronRight className="size-4 rtl:rotate-180" />
             </Button>
           </div>
         </div>

@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Loader2, MoreHorizontal, Plus, Send } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,6 +43,9 @@ import type { CaretakerRow, AssignmentOption } from "@/lib/data/caretakers";
 
 export function CaretakersTable({ data, assignmentOptions }: { data: CaretakerRow[]; assignmentOptions: AssignmentOption[] }) {
   const router = useRouter();
+  const t = useTranslations("caretakers");
+  const tCommon = useTranslations("common");
+  const tStatuses = useTranslations("statuses");
   const [addOpen, setAddOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<CaretakerRow | null>(null);
   const [confirmTarget, setConfirmTarget] = React.useState<
@@ -60,27 +64,27 @@ export function CaretakersTable({ data, assignmentOptions }: { data: CaretakerRo
     setConfirmTarget(null);
 
     if (!res.ok) {
-      toast.error("Couldn't update status");
+      toast.error(t("errorUpdateStatus"));
       return;
     }
-    toast.success(nextStatus === "active" ? "Caretaker activated" : "Caretaker marked inactive");
+    toast.success(nextStatus === "active" ? t("toastActivated") : t("toastDeactivated"));
     router.refresh();
   }
 
   async function resendInvite(row: CaretakerRow) {
     const res = await fetch(`/api/caretakers/${row.id}/resend`, { method: "POST" });
     if (!res.ok) {
-      toast.error("Couldn't resend invite");
+      toast.error(t("errorResendInvite"));
       return;
     }
-    toast.success(`Invite resent to ${row.email}`);
+    toast.success(t("toastInviteResent"));
     router.refresh();
   }
 
   const columns: DataTableColumn<CaretakerRow>[] = [
     {
       key: "name",
-      header: "Name",
+      header: t("columnName"),
       render: (row) => (
         <div className="flex items-center gap-3">
           <Avatar className="size-8">
@@ -90,18 +94,18 @@ export function CaretakersTable({ data, assignmentOptions }: { data: CaretakerRo
         </div>
       ),
     },
-    { key: "phone", header: "Phone", render: (row) => row.phone || "—" },
-    { key: "email", header: "Email", render: (row) => row.email },
+    { key: "phone", header: t("columnPhone"), render: (row) => row.phone || "—" },
+    { key: "email", header: t("columnEmail"), render: (row) => row.email },
     {
       key: "assignments",
-      header: "Assignments",
-      render: (row) => (row.activeAssignmentCount > 0 ? `${row.activeAssignmentCount} active` : "—"),
+      header: t("columnAssignments"),
+      render: (row) => (row.activeAssignmentCount > 0 ? t("assignmentsActive", { count: row.activeAssignmentCount }) : "—"),
     },
-    { key: "status", header: "Status", render: (row) => <StatusBadge status={row.status} /> },
+    { key: "status", header: t("columnStatus"), render: (row) => <StatusBadge status={row.status} /> },
     {
       key: "actions",
       header: "",
-      className: "text-right",
+      className: "text-end",
       render: (row) => (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -110,22 +114,22 @@ export function CaretakersTable({ data, assignmentOptions }: { data: CaretakerRo
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => setEditing(row)}>Edit</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setEditing(row)}>{tCommon("edit")}</DropdownMenuItem>
             {row.status !== "active" && (
               <DropdownMenuItem onClick={() => resendInvite(row)}>
-                <Send className="size-4" /> Resend invite
+                <Send className="size-4" /> {t("resendInvite")}
               </DropdownMenuItem>
             )}
             {row.status === "inactive" ? (
               <DropdownMenuItem onClick={() => setConfirmTarget({ row, action: "activate" })}>
-                Activate
+                {tCommon("activate")}
               </DropdownMenuItem>
             ) : (
               <DropdownMenuItem
                 variant="destructive"
                 onClick={() => setConfirmTarget({ row, action: "deactivate" })}
               >
-                Make inactive
+                {tCommon("deactivate")}
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>
@@ -143,25 +147,25 @@ export function CaretakersTable({ data, assignmentOptions }: { data: CaretakerRo
         columns={columns}
         getRowId={(row) => row.id}
         searchKeys={["full_name", "email", "phone"]}
-        searchPlaceholder="Search caretakers…"
+        searchPlaceholder={t("searchPlaceholder")}
         filters={[
           {
             key: "status",
-            label: "Status",
+            label: tCommon("status"),
             options: [
-              { value: "active", label: "Active" },
-              { value: "invitation_sent", label: "Invitation sent" },
-              { value: "pending", label: "Pending" },
-              { value: "inactive", label: "Inactive" },
+              { value: "active", label: tStatuses("active") },
+              { value: "invitation_sent", label: tStatuses("invitation_sent") },
+              { value: "pending", label: tStatuses("pending") },
+              { value: "inactive", label: tStatuses("inactive") },
             ],
           },
         ]}
-        emptyMessage="No caretakers yet. Add one to get started."
+        emptyMessage={t("emptyMessage")}
         toolbarRight={
           <Dialog open={addOpen} onOpenChange={setAddOpen}>
             <DialogTrigger asChild>
               <Button>
-                <Plus className="size-4" /> Add Caretaker
+                <Plus className="size-4" /> {t("addTitle")}
               </Button>
             </DialogTrigger>
             <AddCaretakerDialog onDone={() => setAddOpen(false)} />
@@ -178,16 +182,19 @@ export function CaretakersTable({ data, assignmentOptions }: { data: CaretakerRo
       <ConfirmDialog
         open={!!confirmTarget}
         onOpenChange={(open) => !open && setConfirmTarget(null)}
-        title={confirmTarget?.action === "activate" ? "Activate caretaker?" : "Make caretaker inactive?"}
+        title={confirmTarget?.action === "activate" ? t("activateTitle") : t("deactivateTitle")}
         description={
           confirmTarget?.action === "activate"
-            ? `${confirmTarget?.row.full_name} will regain access.`
+            ? t("activateDescription", { name: confirmTarget?.row.full_name ?? "" })
             : deactivateHasAssignments
-              ? `${confirmTarget?.row.full_name} has ${confirmTarget?.row.activeAssignmentCount} active assignment(s). They'll lose access immediately — reassign those properties/units to another caretaker first if needed.`
-              : `${confirmTarget?.row.full_name} will lose access immediately.`
+              ? t("deactivateDescriptionWithAssignments", {
+                  name: confirmTarget?.row.full_name ?? "",
+                  count: confirmTarget?.row.activeAssignmentCount ?? 0,
+                })
+              : t("deactivateDescriptionSimple", { name: confirmTarget?.row.full_name ?? "" })
         }
         variant={confirmTarget?.action === "activate" ? "info" : "warning"}
-        confirmLabel={confirmTarget?.action === "activate" ? "Activate" : "Make inactive"}
+        confirmLabel={confirmTarget?.action === "activate" ? tCommon("activate") : tCommon("deactivate")}
         loading={confirmLoading}
         onConfirm={() => {
           if (confirmTarget) toggleStatus(confirmTarget.row, confirmTarget.action === "activate" ? "active" : "inactive");
@@ -199,6 +206,7 @@ export function CaretakersTable({ data, assignmentOptions }: { data: CaretakerRo
 
 function AddCaretakerDialog({ onDone }: { onDone: () => void }) {
   const router = useRouter();
+  const t = useTranslations("caretakers");
   const [loading, setLoading] = React.useState(false);
   const form = useForm<CaretakerCreateValues>({
     resolver: zodResolver(caretakerCreateSchema),
@@ -231,11 +239,11 @@ function AddCaretakerDialog({ onDone }: { onDone: () => void }) {
     setLoading(false);
 
     if (!res.ok) {
-      const { error } = await res.json().catch(() => ({ error: "Something went wrong" }));
-      toast.error("Couldn't add caretaker", { description: error });
+      const { error } = await res.json().catch(() => ({ error: t("genericError") }));
+      toast.error(t("errorAddCaretaker"), { description: error });
       return;
     }
-    toast.success(`Invite sent to ${values.email}`);
+    toast.success(t("toastCreated"));
     form.reset();
     onDone();
     router.refresh();
@@ -244,19 +252,19 @@ function AddCaretakerDialog({ onDone }: { onDone: () => void }) {
   return (
     <DialogContent className="sm:max-w-lg">
       <DialogHeader>
-        <DialogTitle>Add Caretaker</DialogTitle>
-        <DialogDescription>They&apos;ll receive an email invite to set their password and sign in.</DialogDescription>
+        <DialogTitle>{t("addTitle")}</DialogTitle>
+        <DialogDescription>{t("addDescription")}</DialogDescription>
       </DialogHeader>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="max-h-[70vh] space-y-4 overflow-y-auto pe-1">
           <FormField
             control={form.control}
             name="full_name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Name</FormLabel>
+                <FormLabel>{t("fieldFullName")}</FormLabel>
                 <FormControl>
-                  <Input placeholder="e.g. Faisal Ahmed" {...field} />
+                  <Input placeholder={t("namePlaceholder")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -267,9 +275,9 @@ function AddCaretakerDialog({ onDone }: { onDone: () => void }) {
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Email</FormLabel>
+                <FormLabel>{t("fieldEmail")}</FormLabel>
                 <FormControl>
-                  <Input type="email" placeholder="caretaker@demo.ae" {...field} />
+                  <Input type="email" placeholder={t("emailPlaceholder")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -279,7 +287,7 @@ function AddCaretakerDialog({ onDone }: { onDone: () => void }) {
           <DialogFooter>
             <Button type="submit" disabled={loading}>
               {loading && <Loader2 className="size-4 animate-spin" />}
-              Save & Invite
+              {t("saveAndInvite")}
             </Button>
           </DialogFooter>
         </form>
@@ -298,6 +306,7 @@ function EditCaretakerDialog({
   onDone: () => void;
 }) {
   const router = useRouter();
+  const t = useTranslations("caretakers");
   const [loading, setLoading] = React.useState(false);
   const form = useForm<CaretakerEditValues>({
     resolver: zodResolver(caretakerEditSchema),
@@ -333,10 +342,10 @@ function EditCaretakerDialog({
     setLoading(false);
 
     if (!res.ok) {
-      toast.error("Couldn't save changes");
+      toast.error(t("errorSaveChanges"));
       return;
     }
-    toast.success("Caretaker updated");
+    toast.success(t("toastUpdated"));
     onDone();
     router.refresh();
   }
@@ -348,18 +357,18 @@ function EditCaretakerDialog({
       </DialogHeader>
       <Tabs defaultValue="details">
         <TabsList>
-          <TabsTrigger value="details">Details</TabsTrigger>
-          <TabsTrigger value="assignments">Assignments</TabsTrigger>
+          <TabsTrigger value="details">{t("tabDetails")}</TabsTrigger>
+          <TabsTrigger value="assignments">{t("tabAssignments")}</TabsTrigger>
         </TabsList>
         <TabsContent value="details" className="mt-4">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="max-h-[60vh] space-y-4 overflow-y-auto pr-1">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="max-h-[60vh] space-y-4 overflow-y-auto pe-1">
               <FormField
                 control={form.control}
                 name="full_name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Name</FormLabel>
+                    <FormLabel>{t("fieldFullName")}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -371,7 +380,7 @@ function EditCaretakerDialog({
               <DialogFooter>
                 <Button type="submit" disabled={loading}>
                   {loading && <Loader2 className="size-4 animate-spin" />}
-                  Save changes
+                  {t("saveChanges")}
                 </Button>
               </DialogFooter>
             </form>

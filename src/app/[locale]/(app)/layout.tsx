@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AppSidebar } from "@/components/app-shell/sidebar";
 import { AppTopbar } from "@/components/app-shell/topbar";
@@ -6,18 +7,21 @@ import type { Profile } from "@/lib/types/database";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
+  const locale = await getLocale();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect("/login");
+    redirect({ href: "/login", locale });
+    return;
   }
 
   const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).single();
 
   if (!profile) {
-    redirect("/login");
+    redirect({ href: "/login", locale });
+    return;
   }
 
   const typedProfile = profile as Profile;

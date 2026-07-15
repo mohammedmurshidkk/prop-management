@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -25,12 +26,14 @@ import { AGREEMENT_STATUSES, agreementSchema, type AgreementValues } from "@/lib
 
 export interface VacantUnitOption {
   id: string;
-  label: string;
+  unitName: string;
+  propertyName: string | null;
 }
 
 interface AgreementRow {
   id: string;
-  unitLabel: string;
+  unitName: string;
+  propertyName: string | null;
   start_date: string;
   end_date: string;
   rent_amount: number;
@@ -38,6 +41,7 @@ interface AgreementRow {
 }
 
 export function AgreementsPanel({ tenantId, vacantUnits }: { tenantId: string; vacantUnits: VacantUnitOption[] }) {
+  const t = useTranslations("tenants");
   const [agreements, setAgreements] = React.useState<AgreementRow[] | null>(null);
   const [addOpen, setAddOpen] = React.useState(false);
 
@@ -61,14 +65,15 @@ export function AgreementsPanel({ tenantId, vacantUnits }: { tenantId: string; v
     setAgreements(
       rows.map((r) => ({
         id: r.id,
-        unitLabel: `${r.units?.name ?? "Unit"} — ${r.units?.properties?.name ?? "—"}`,
+        unitName: r.units?.name ?? t("unitFallback"),
+        propertyName: r.units?.properties?.name ?? null,
         start_date: r.start_date,
         end_date: r.end_date,
         rent_amount: r.rent_amount,
         status: r.status,
       })),
     );
-  }, [tenantId]);
+  }, [tenantId, t]);
 
   React.useEffect(() => {
     load();
@@ -81,23 +86,25 @@ export function AgreementsPanel({ tenantId, vacantUnits }: { tenantId: string; v
   return (
     <div className="space-y-3">
       {agreements.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No agreements yet.</p>
+        <p className="text-sm text-muted-foreground">{t("noAgreementsYet")}</p>
       ) : (
         <div className="overflow-hidden rounded-lg border">
           <table className="w-full text-sm">
             <thead className="bg-muted/40 text-xs text-muted-foreground">
               <tr>
-                <th className="p-2 text-left font-medium">Unit</th>
-                <th className="p-2 text-left font-medium">Start</th>
-                <th className="p-2 text-left font-medium">End</th>
-                <th className="p-2 text-left font-medium">Rent</th>
-                <th className="p-2 text-left font-medium">Status</th>
+                <th className="p-2 text-start font-medium">{t("columnUnit")}</th>
+                <th className="p-2 text-start font-medium">{t("columnStartDate")}</th>
+                <th className="p-2 text-start font-medium">{t("columnEndDate")}</th>
+                <th className="p-2 text-start font-medium">{t("columnRent")}</th>
+                <th className="p-2 text-start font-medium">{t("columnStatus")}</th>
               </tr>
             </thead>
             <tbody>
               {agreements.map((a) => (
                 <tr key={a.id} className="border-t">
-                  <td className="p-2">{a.unitLabel}</td>
+                  <td className="p-2">
+                    {t("unitAssignmentLabel", { unit: a.unitName, property: a.propertyName ?? t("propertyFallback") })}
+                  </td>
                   <td className="p-2">{formatDate(a.start_date)}</td>
                   <td className="p-2">{formatDate(a.end_date)}</td>
                   <td className="p-2">{formatAED(a.rent_amount)}</td>
@@ -114,7 +121,7 @@ export function AgreementsPanel({ tenantId, vacantUnits }: { tenantId: string; v
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogTrigger asChild>
           <Button type="button" variant="outline" size="sm" disabled={vacantUnits.length === 0}>
-            <Plus className="size-3.5" /> Add Agreement
+            <Plus className="size-3.5" /> {t("addAgreement")}
           </Button>
         </DialogTrigger>
         <AddAgreementDialog
@@ -127,7 +134,7 @@ export function AgreementsPanel({ tenantId, vacantUnits }: { tenantId: string; v
         />
       </Dialog>
       {vacantUnits.length === 0 && (
-        <p className="text-xs text-muted-foreground">No vacant units available to assign right now.</p>
+        <p className="text-xs text-muted-foreground">{t("noVacantUnits")}</p>
       )}
     </div>
   );
@@ -142,6 +149,8 @@ function AddAgreementDialog({
   vacantUnits: VacantUnitOption[];
   onDone: () => void;
 }) {
+  const t = useTranslations("tenants");
+  const tStatuses = useTranslations("statuses");
   const [loading, setLoading] = React.useState(false);
   const form = useForm<AgreementValues>({
     resolver: zodResolver(agreementSchema),
@@ -173,7 +182,7 @@ function AddAgreementDialog({
     const { error } = await supabase.from("agreements").insert(payload as never);
     if (error) {
       setLoading(false);
-      toast.error("Couldn't create agreement", { description: error.message });
+      toast.error(t("errorCreateAgreement"), { description: error.message });
       return;
     }
 
@@ -184,9 +193,9 @@ function AddAgreementDialog({
     setLoading(false);
 
     if (unitError) {
-      toast.error("Agreement saved, but couldn't update unit status", { description: unitError.message });
+      toast.error(t("errorUnitStatusUpdate"), { description: unitError.message });
     } else {
-      toast.success("Agreement created");
+      toast.success(t("toastAgreementCreated"));
     }
     form.reset();
     onDone();
@@ -195,7 +204,7 @@ function AddAgreementDialog({
   return (
     <DialogContent>
       <DialogHeader>
-        <DialogTitle>Add Agreement</DialogTitle>
+        <DialogTitle>{t("addAgreementTitle")}</DialogTitle>
       </DialogHeader>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -204,12 +213,15 @@ function AddAgreementDialog({
             name="unit_id"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Unit</FormLabel>
+                <FormLabel>{t("fieldUnit")}</FormLabel>
                 <SearchableSelect
                   value={field.value}
                   onChange={field.onChange}
-                  placeholder="Select a vacant unit…"
-                  options={vacantUnits.map((u) => ({ value: u.id, label: u.label }))}
+                  placeholder={t("selectVacantUnit")}
+                  options={vacantUnits.map((u) => ({
+                    value: u.id,
+                    label: t("unitAssignmentLabel", { unit: u.unitName, property: u.propertyName ?? t("propertyFallback") }),
+                  }))}
                 />
                 <FormMessage />
               </FormItem>
@@ -221,7 +233,7 @@ function AddAgreementDialog({
               name="start_date"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Start Date</FormLabel>
+                  <FormLabel>{t("fieldStartDate")}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -234,7 +246,7 @@ function AddAgreementDialog({
               name="end_date"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>End Date</FormLabel>
+                  <FormLabel>{t("fieldEndDate")}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -249,7 +261,7 @@ function AddAgreementDialog({
               name="rent_amount"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Rent (AED)</FormLabel>
+                  <FormLabel>{t("fieldRentAmount")}</FormLabel>
                   <FormControl>
                     <Input type="number" {...field} />
                   </FormControl>
@@ -262,7 +274,7 @@ function AddAgreementDialog({
               name="deposit"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Deposit (AED)</FormLabel>
+                  <FormLabel>{t("fieldDeposit")}</FormLabel>
                   <FormControl>
                     <Input type="number" {...field} />
                   </FormControl>
@@ -276,12 +288,12 @@ function AddAgreementDialog({
             name="status"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Status</FormLabel>
+                <FormLabel>{t("columnStatus")}</FormLabel>
                 <SearchableSelect
                   value={field.value}
                   onChange={field.onChange}
-                  placeholder="Select status…"
-                  options={AGREEMENT_STATUSES.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))}
+                  placeholder={t("selectStatus")}
+                  options={AGREEMENT_STATUSES.map((s) => ({ value: s, label: tStatuses(s) }))}
                 />
                 <FormMessage />
               </FormItem>
@@ -292,9 +304,9 @@ function AddAgreementDialog({
             name="notes"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Notes</FormLabel>
+                <FormLabel>{t("fieldNotes")}</FormLabel>
                 <FormControl>
-                  <Textarea rows={2} placeholder="Optional" {...field} />
+                  <Textarea rows={2} placeholder={t("notesPlaceholder")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -303,7 +315,7 @@ function AddAgreementDialog({
           <DialogFooter>
             <Button type="submit" disabled={loading}>
               {loading && <Loader2 className="size-4 animate-spin" />}
-              Save Agreement
+              {t("saveAgreement")}
             </Button>
           </DialogFooter>
         </form>

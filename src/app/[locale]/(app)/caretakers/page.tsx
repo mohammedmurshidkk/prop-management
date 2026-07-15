@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { PageHeader } from "@/components/page-header";
 import { CaretakersTable } from "@/components/caretakers/caretakers-table";
 import { getAssignmentOptions, getCaretakerProfiles } from "@/lib/data/caretakers";
@@ -8,10 +9,15 @@ import type { CaretakerRow } from "@/lib/data/caretakers";
 
 export default async function CaretakersPage() {
   const supabase = await createClient();
+  const locale = await getLocale();
+  const t = await getTranslations("caretakers");
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) {
+    redirect({ href: "/login", locale });
+    return;
+  }
 
   const [{ profiles, detailsById, assignmentCountById }, assignmentOptions] = await Promise.all([
     getCaretakerProfiles(supabase),
@@ -31,7 +37,7 @@ export default async function CaretakersPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Caretakers" description="Staff who manage day-to-day property and unit upkeep." />
+      <PageHeader title={t("title")} description={t("description")} />
       <CaretakersTable data={rows} assignmentOptions={assignmentOptions} />
     </div>
   );

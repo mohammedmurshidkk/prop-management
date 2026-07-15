@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -27,6 +28,8 @@ interface PropertyFormProps {
 
 export function PropertyForm({ currentUserId, isSuperAdmin, propertyHolders, property, onDone }: PropertyFormProps) {
   const router = useRouter();
+  const t = useTranslations("properties");
+  const tEmirates = useTranslations("emirates");
   const [loading, setLoading] = React.useState(false);
 
   const form = useForm<PropertyValues>({
@@ -60,10 +63,10 @@ export function PropertyForm({ currentUserId, isSuperAdmin, propertyHolders, pro
     setLoading(false);
 
     if (error) {
-      toast.error("Couldn't save property", { description: error.message });
+      toast.error(t("errorSaveProperty"), { description: error.message });
       return;
     }
-    toast.success(property ? "Property updated" : "Property created");
+    toast.success(property ? t("toastUpdated") : t("toastCreated"));
     onDone();
     router.refresh();
   }
@@ -77,11 +80,11 @@ export function PropertyForm({ currentUserId, isSuperAdmin, propertyHolders, pro
             name="admin_id"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Property Holder</FormLabel>
+                <FormLabel>{t("fieldOwner")}</FormLabel>
                 <SearchableSelect
                   value={field.value}
                   onChange={field.onChange}
-                  placeholder="Assign an owner…"
+                  placeholder={t("assignOwnerPlaceholder")}
                   options={propertyHolders.map((holder) => ({ value: holder.id, label: holder.full_name }))}
                 />
                 <FormMessage />
@@ -94,9 +97,9 @@ export function PropertyForm({ currentUserId, isSuperAdmin, propertyHolders, pro
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Name</FormLabel>
+              <FormLabel>{t("fieldName")}</FormLabel>
               <FormControl>
-                <Input placeholder="e.g. Marina Heights Tower" {...field} />
+                <Input placeholder={t("namePlaceholder")} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -107,9 +110,9 @@ export function PropertyForm({ currentUserId, isSuperAdmin, propertyHolders, pro
           name="address"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Address</FormLabel>
+              <FormLabel>{t("fieldAddress")}</FormLabel>
               <FormControl>
-                <Input placeholder="Street, area" {...field} />
+                <Input placeholder={t("addressPlaceholder")} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -120,12 +123,12 @@ export function PropertyForm({ currentUserId, isSuperAdmin, propertyHolders, pro
           name="emirate"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Emirate</FormLabel>
+              <FormLabel>{t("fieldEmirate")}</FormLabel>
               <SearchableSelect
                 value={field.value}
                 onChange={field.onChange}
-                placeholder="Select emirate…"
-                options={Object.entries(EMIRATE_LABELS).map(([value, label]) => ({ value, label }))}
+                placeholder={t("selectEmirate")}
+                options={Object.keys(EMIRATE_LABELS).map((value) => ({ value, label: tEmirates(value) }))}
               />
               <FormMessage />
             </FormItem>
@@ -136,7 +139,7 @@ export function PropertyForm({ currentUserId, isSuperAdmin, propertyHolders, pro
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description</FormLabel>
+              <FormLabel>{t("fieldDescription")}</FormLabel>
               <FormControl>
                 <Textarea rows={3} {...field} />
               </FormControl>
@@ -149,9 +152,9 @@ export function PropertyForm({ currentUserId, isSuperAdmin, propertyHolders, pro
           name="amenities"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Amenities</FormLabel>
+              <FormLabel>{t("fieldAmenities")}</FormLabel>
               <FormControl>
-                <Textarea rows={2} placeholder="Pool, Gym, Covered Parking…" {...field} />
+                <Textarea rows={2} placeholder={t("amenitiesPlaceholder")} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -160,7 +163,7 @@ export function PropertyForm({ currentUserId, isSuperAdmin, propertyHolders, pro
         <DialogFooter>
           <Button type="submit" disabled={loading}>
             {loading && <Loader2 className="size-4 animate-spin" />}
-            {property ? "Save changes" : "Save Property"}
+            {property ? t("saveChanges") : t("saveProperty")}
           </Button>
         </DialogFooter>
       </form>

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UnitForm } from "@/components/units/unit-form";
@@ -15,6 +16,7 @@ interface EditUnitDialogProps {
 }
 
 export function EditUnitDialog({ unit, properties, onDone }: EditUnitDialogProps) {
+  const t = useTranslations("units");
   const [photos, setPhotos] = React.useState<MediaFile[] | null>(null);
   const [docs, setDocs] = React.useState<MediaFile[] | null>(null);
 
@@ -39,9 +41,9 @@ export function EditUnitDialog({ unit, properties, onDone }: EditUnitDialogProps
       </DialogHeader>
       <Tabs defaultValue="details">
         <TabsList>
-          <TabsTrigger value="details">Details</TabsTrigger>
-          <TabsTrigger value="photos">Photos</TabsTrigger>
-          <TabsTrigger value="docs">Documents</TabsTrigger>
+          <TabsTrigger value="details">{t("tabDetails")}</TabsTrigger>
+          <TabsTrigger value="photos">{t("tabPhotos")}</TabsTrigger>
+          <TabsTrigger value="docs">{t("tabDocs")}</TabsTrigger>
         </TabsList>
         <TabsContent value="details" className="mt-4">
           <UnitForm properties={properties} unit={unit} onDone={onDone} />
@@ -54,7 +56,7 @@ export function EditUnitDialog({ unit, properties, onDone }: EditUnitDialogProps
               parentId={unit.id}
               initialFiles={photos}
               accept="image/*"
-              emptyText="No photos uploaded yet."
+              emptyText={t("noPhotosYet")}
             />
           )}
         </TabsContent>
@@ -67,7 +69,7 @@ export function EditUnitDialog({ unit, properties, onDone }: EditUnitDialogProps
               initialFiles={docs}
               withLabel
               accept=".pdf,.jpg,.jpeg,.png"
-              emptyText="No documents uploaded yet."
+              emptyText={t("noDocsYet")}
             />
           )}
         </TabsContent>

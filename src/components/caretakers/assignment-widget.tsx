@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Loader2, Plus, X } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { SearchableSelect } from "@/components/searchable-select";
 import { createClient } from "@/lib/supabase/client";
@@ -10,6 +11,8 @@ import type { AssignmentOption } from "@/lib/data/caretakers";
 
 interface AssignmentRow {
   id: string;
+  propertyId: string | null;
+  unitId: string | null;
   label: string;
 }
 
@@ -19,6 +22,8 @@ interface AssignmentWidgetProps {
 }
 
 export function AssignmentWidget({ caretakerId, options }: AssignmentWidgetProps) {
+  const t = useTranslations("caretakers");
+  const tCommon = useTranslations("common");
   const [assignments, setAssignments] = React.useState<AssignmentRow[] | null>(null);
   const [selected, setSelected] = React.useState("");
   const [adding, setAdding] = React.useState(false);
@@ -42,12 +47,17 @@ export function AssignmentWidget({ caretakerId, options }: AssignmentWidgetProps
     setAssignments(
       rows.map((r) => ({
         id: r.id,
+        propertyId: r.property_id,
+        unitId: r.unit_id,
         label: r.property_id
-          ? `${r.properties?.name ?? "Property"} (whole property)`
-          : `${r.units?.name ?? "Unit"} — ${r.units?.properties?.name ?? "Unit"}`,
+          ? t("wholeProperty", { name: r.properties?.name ?? t("propertyFallback") })
+          : t("unitAssignmentLabel", {
+              unit: r.units?.name ?? t("unitFallback"),
+              property: r.units?.properties?.name ?? t("propertyFallback"),
+            }),
       })),
     );
-  }, [caretakerId]);
+  }, [caretakerId, t]);
 
   React.useEffect(() => {
     load();
@@ -69,7 +79,7 @@ export function AssignmentWidget({ caretakerId, options }: AssignmentWidgetProps
     setAdding(false);
 
     if (error) {
-      toast.error("Couldn't add assignment", { description: error.message });
+      toast.error(t("errorAddAssignment"), { description: error.message });
       return;
     }
     setSelected("");
@@ -80,7 +90,7 @@ export function AssignmentWidget({ caretakerId, options }: AssignmentWidgetProps
     const supabase = createClient();
     const { error } = await supabase.from("caretaker_assignments").delete().eq("id", assignmentId);
     if (error) {
-      toast.error("Couldn't remove assignment");
+      toast.error(t("errorRemoveAssignment"));
       return;
     }
     load();
@@ -90,19 +100,22 @@ export function AssignmentWidget({ caretakerId, options }: AssignmentWidgetProps
     return <Loader2 className="size-4 animate-spin text-muted-foreground" />;
   }
 
-  const usedOptionLabels = new Set(assignments.map((a) => a.label));
-  const availableOptions = options.filter((o) => !usedOptionLabels.has(o.label));
+  const usedPropertyIds = new Set(assignments.map((a) => a.propertyId).filter(Boolean));
+  const usedUnitIds = new Set(assignments.map((a) => a.unitId).filter(Boolean));
+  const availableOptions = options.filter(
+    (o) => !(o.propertyId && usedPropertyIds.has(o.propertyId)) && !(o.unitId && usedUnitIds.has(o.unitId)),
+  );
 
   return (
     <div className="space-y-3">
       {assignments.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No properties or units assigned yet.</p>
+        <p className="text-sm text-muted-foreground">{t("noAssignmentsYet")}</p>
       ) : (
         <ul className="flex flex-wrap gap-2">
           {assignments.map((a) => (
             <li
               key={a.id}
-              className="flex items-center gap-1.5 rounded-full border bg-muted/40 py-1 pl-3 pr-1.5 text-sm"
+              className="flex items-center gap-1.5 rounded-full border bg-muted/40 py-1 ps-3 pe-1.5 text-sm"
             >
               {a.label}
               <button
@@ -121,13 +134,18 @@ export function AssignmentWidget({ caretakerId, options }: AssignmentWidgetProps
         <SearchableSelect
           value={selected}
           onChange={setSelected}
-          placeholder="Assign a property or unit…"
-          options={availableOptions.map((o) => ({ value: o.id, label: o.label }))}
+          placeholder={t("assignPlaceholder")}
+          options={availableOptions.map((o) => ({
+            value: o.id,
+            label: o.propertyId
+              ? t("wholeProperty", { name: o.propertyName ?? t("propertyFallback") })
+              : t("unitAssignmentLabel", { unit: o.unitName ?? t("unitFallback"), property: o.propertyName ?? t("propertyFallback") }),
+          }))}
           className="flex-1"
         />
         <Button type="button" variant="outline" disabled={!selected || adding} onClick={handleAdd}>
           {adding ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
-          Add
+          {tCommon("add")}
         </Button>
       </div>
     </div>

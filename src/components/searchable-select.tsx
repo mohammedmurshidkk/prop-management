@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -36,14 +37,18 @@ export function SearchableSelect({
   options,
   value,
   onChange,
-  placeholder = "Select…",
-  searchPlaceholder = "Search…",
-  emptyText = "No results found.",
+  placeholder,
+  searchPlaceholder,
+  emptyText,
   disabled,
   className,
 }: SearchableSelectProps) {
+  const tCommon = useTranslations("common");
   const [open, setOpen] = React.useState(false);
   const selected = options.find((option) => option.value === value);
+  const resolvedPlaceholder = placeholder ?? tCommon("selectPlaceholder");
+  const resolvedSearchPlaceholder = searchPlaceholder ?? tCommon("searchPlaceholder");
+  const resolvedEmptyText = emptyText ?? tCommon("noResults");
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -56,15 +61,15 @@ export function SearchableSelect({
           disabled={disabled}
           className={cn("w-full justify-between font-normal", !selected && "text-muted-foreground", className)}
         >
-          <span className="truncate">{selected ? selected.label : placeholder}</span>
-          <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
+          <span className="truncate">{selected ? selected.label : resolvedPlaceholder}</span>
+          <ChevronsUpDown className="ms-2 size-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">
         <Command>
-          <CommandInput placeholder={searchPlaceholder} />
+          <CommandInput placeholder={resolvedSearchPlaceholder} />
           <CommandList>
-            <CommandEmpty>{emptyText}</CommandEmpty>
+            <CommandEmpty>{resolvedEmptyText}</CommandEmpty>
             <CommandGroup>
               {options.map((option) => (
                 <CommandItem
@@ -76,7 +81,7 @@ export function SearchableSelect({
                     setOpen(false);
                   }}
                 >
-                  <Check className={cn("mr-2 size-4", value === option.value ? "opacity-100" : "opacity-0")} />
+                  <Check className={cn("me-2 size-4", value === option.value ? "opacity-100" : "opacity-0")} />
                   <div className="flex flex-col">
                     <span>{option.label}</span>
                     {option.description && (

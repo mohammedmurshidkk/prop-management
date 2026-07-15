@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
@@ -23,6 +24,8 @@ interface ComplaintFormProps {
 
 export function ComplaintForm({ properties, units, tenants, onDone }: ComplaintFormProps) {
   const router = useRouter();
+  const t = useTranslations("complaints");
+  const tCommon = useTranslations("common");
   const [loading, setLoading] = React.useState(false);
 
   const form = useForm<ComplaintCreateValues>({
@@ -48,10 +51,10 @@ export function ComplaintForm({ properties, units, tenants, onDone }: ComplaintF
     setLoading(false);
 
     if (error) {
-      toast.error("Couldn't log complaint", { description: error.message });
+      toast.error(t("errorLogComplaint"), { description: error.message });
       return;
     }
-    toast.success("Complaint logged");
+    toast.success(t("toastCreated"));
     form.reset();
     onDone();
     router.refresh();
@@ -65,14 +68,14 @@ export function ComplaintForm({ properties, units, tenants, onDone }: ComplaintF
           name="property_id"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Property</FormLabel>
+              <FormLabel>{t("fieldProperty")}</FormLabel>
               <SearchableSelect
                 value={field.value}
                 onChange={(v) => {
                   field.onChange(v);
                   form.setValue("unit_id", "");
                 }}
-                placeholder="Select property…"
+                placeholder={t("selectProperty")}
                 options={properties.map((p) => ({ value: p.id, label: p.name }))}
               />
               <FormMessage />
@@ -85,11 +88,11 @@ export function ComplaintForm({ properties, units, tenants, onDone }: ComplaintF
             name="unit_id"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Unit</FormLabel>
+                <FormLabel>{t("fieldUnit")}</FormLabel>
                 <SearchableSelect
                   value={field.value}
                   onChange={field.onChange}
-                  placeholder="Optional"
+                  placeholder={tCommon("optional")}
                   disabled={!propertyId}
                   options={unitsForProperty.map((u) => ({ value: u.id, label: u.name }))}
                 />
@@ -102,12 +105,12 @@ export function ComplaintForm({ properties, units, tenants, onDone }: ComplaintF
             name="tenant_id"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Tenant</FormLabel>
+                <FormLabel>{t("fieldTenant")}</FormLabel>
                 <SearchableSelect
                   value={field.value}
                   onChange={field.onChange}
-                  placeholder="Optional"
-                  options={tenants.map((t) => ({ value: t.id, label: t.name }))}
+                  placeholder={tCommon("optional")}
+                  options={tenants.map((tenant) => ({ value: tenant.id, label: tenant.name }))}
                 />
                 <FormMessage />
               </FormItem>
@@ -119,9 +122,9 @@ export function ComplaintForm({ properties, units, tenants, onDone }: ComplaintF
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description</FormLabel>
+              <FormLabel>{t("fieldDescription")}</FormLabel>
               <FormControl>
-                <Textarea rows={4} placeholder="What's the issue?" {...field} />
+                <Textarea rows={4} placeholder={t("descriptionPlaceholder")} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -130,7 +133,7 @@ export function ComplaintForm({ properties, units, tenants, onDone }: ComplaintF
         <DialogFooter>
           <Button type="submit" disabled={loading}>
             {loading && <Loader2 className="size-4 animate-spin" />}
-            Log Complaint
+            {t("addTitle")}
           </Button>
         </DialogFooter>
       </form>

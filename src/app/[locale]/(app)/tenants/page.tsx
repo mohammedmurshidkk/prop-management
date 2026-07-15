@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { PageHeader } from "@/components/page-header";
 import { TenantsTable } from "@/components/tenants/tenants-table";
 import type { VacantUnitOption } from "@/components/tenants/agreements-panel";
@@ -8,14 +9,22 @@ import type { Profile } from "@/lib/types/database";
 
 export default async function TenantsPage() {
   const supabase = await createClient();
+  const locale = await getLocale();
+  const t = await getTranslations("tenants");
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) {
+    redirect({ href: "/login", locale });
+    return;
+  }
 
   const { data } = await supabase.from("profiles").select("*").eq("id", user.id).single();
-  if (!data) redirect("/login");
-  const me = data as Profile;
+  if (!data) {
+    redirect({ href: "/login", locale });
+    return;
+  }
+  const me = data as unknown as Profile;
 
   const [rows, vacantUnitsRes] = await Promise.all([
     getTenantRows(supabase),
@@ -29,7 +38,8 @@ export default async function TenantsPage() {
   }[];
   const vacantUnits: VacantUnitOption[] = vacantUnitRows.map((u) => ({
     id: u.id,
-    label: `${u.name} — ${u.properties?.name ?? "—"}`,
+    unitName: u.name,
+    propertyName: u.properties?.name ?? null,
   }));
 
   let propertyHolders: Profile[] = [];
@@ -40,7 +50,7 @@ export default async function TenantsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Tenants" description="Tenants and their lease agreements." />
+      <PageHeader title={t("title")} description={t("description")} />
       <TenantsTable
         data={rows}
         currentUserId={user.id}

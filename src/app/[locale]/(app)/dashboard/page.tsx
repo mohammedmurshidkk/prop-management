@@ -7,6 +7,7 @@ import {
   UserRound,
   Wallet,
 } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { StatCard } from "@/components/stat-card";
 import { AIComingSoonCard } from "@/components/ai-coming-soon";
@@ -17,55 +18,56 @@ import { createClient } from "@/lib/supabase/server";
 export default async function DashboardPage() {
   const supabase = await createClient();
   const stats = await getDashboardStats(supabase);
+  const t = await getTranslations("dashboard");
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Dashboard" description="A live snapshot of your portfolio." />
+      <PageHeader title={t("title")} description={t("description")} />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          label="Occupancy rate"
+          label={t("occupancyRate")}
           value={`${stats.occupancyRate}%`}
-          sublabel={`${stats.occupiedUnits} occupied · ${stats.vacantUnits} vacant of ${stats.totalUnits} units`}
+          sublabel={t("occupiedVacantOf", {
+            occupied: stats.occupiedUnits,
+            vacant: stats.vacantUnits,
+            total: stats.totalUnits,
+          })}
           icon={Building2}
         />
         <StatCard
-          label="Rent collected (this month)"
+          label={t("rentCollected")}
           value={formatAED(stats.rentPaidThisMonth)}
-          sublabel={`of ${formatAED(stats.rentDueThisMonth)} due`}
+          sublabel={t("ofDue", { due: formatAED(stats.rentDueThisMonth) })}
           icon={Wallet}
           tone={stats.rentPaidThisMonth >= stats.rentDueThisMonth ? "success" : "warning"}
         />
         <StatCard
-          label="Unresolved complaints"
+          label={t("unresolvedComplaints")}
           value={stats.openComplaints}
-          sublabel="Open or in progress"
+          sublabel={t("openOrInProgress")}
           icon={MessageSquareWarning}
           tone={stats.openComplaints > 0 ? "warning" : "success"}
         />
         <StatCard
-          label="Agreements expiring"
+          label={t("expiringAgreements")}
           value={stats.expiringSoon30}
-          sublabel={`${stats.expiringSoon7} within 7 days · ${stats.expiringSoon30} within 30 days`}
+          sublabel={t("withinDays", { d7: stats.expiringSoon7, d30: stats.expiringSoon30 })}
           icon={AlarmClockCheck}
           tone={stats.expiringSoon7 > 0 ? "destructive" : "default"}
         />
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Active properties" value={stats.totalProperties} icon={Building2} />
-        <StatCard label="Active tenants" value={stats.totalTenants} icon={UserRound} />
+        <StatCard label={t("activeProperties")} value={stats.totalProperties} icon={Building2} />
+        <StatCard label={t("activeTenants")} value={stats.totalTenants} icon={UserRound} />
         <StatCard
-          label="Outstanding this month"
+          label={t("outstandingThisMonth")}
           value={formatAED(Math.max(stats.rentDueThisMonth - stats.rentPaidThisMonth, 0))}
           icon={CircleDollarSign}
           tone={stats.rentDueThisMonth - stats.rentPaidThisMonth > 0 ? "destructive" : "success"}
         />
-        <AIComingSoonCard
-          icon={Sparkles}
-          title="AI Insights"
-          description="Anomaly alerts — e.g. units with repeated late rent, or properties with rising complaint volume."
-        />
+        <AIComingSoonCard icon={Sparkles} title={t("aiInsightsTitle")} description={t("aiInsightsDescription")} />
       </div>
     </div>
   );

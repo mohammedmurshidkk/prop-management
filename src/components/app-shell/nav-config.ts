@@ -12,18 +12,18 @@ import type { UserRole } from "@/lib/types/database";
 
 export interface NavItem {
   href: string;
-  label: string;
+  labelKey: string;
   icon: typeof LayoutDashboard;
   roles?: UserRole[];
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/property-holders", label: "Property Holders", icon: Users, roles: ["super_admin"] },
-  { href: "/properties", label: "Properties", icon: Building2 },
-  { href: "/units", label: "Units", icon: LayoutGrid },
-  { href: "/caretakers", label: "Caretakers", icon: Wrench },
-  { href: "/tenants", label: "Tenants", icon: UserRound },
-  { href: "/complaints", label: "Complaints", icon: MessageSquareWarning },
-  { href: "/roadmap", label: "AI Roadmap", icon: Sparkles },
+  { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
+  { href: "/property-holders", labelKey: "propertyHolders", icon: Users, roles: ["super_admin"] },
+  { href: "/properties", labelKey: "properties", icon: Building2 },
+  { href: "/units", labelKey: "units", icon: LayoutGrid },
+  { href: "/caretakers", labelKey: "caretakers", icon: Wrench },
+  { href: "/tenants", labelKey: "tenants", icon: UserRound },
+  { href: "/complaints", labelKey: "complaints", icon: MessageSquareWarning },
+  { href: "/roadmap", labelKey: "roadmap", icon: Sparkles },
 ];

@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -26,6 +27,9 @@ interface TenantFormProps {
 
 export function TenantForm({ currentUserId, isSuperAdmin, propertyHolders, tenant, onDone }: TenantFormProps) {
   const router = useRouter();
+  const t = useTranslations("tenants");
+  const tCommon = useTranslations("common");
+  const tIdDocTypes = useTranslations("idDocTypes");
   const [loading, setLoading] = React.useState(false);
 
   const form = useForm<TenantValues>({
@@ -63,10 +67,10 @@ export function TenantForm({ currentUserId, isSuperAdmin, propertyHolders, tenan
     setLoading(false);
 
     if (error) {
-      toast.error("Couldn't save tenant", { description: error.message });
+      toast.error(t("errorSaveTenant"), { description: error.message });
       return;
     }
-    toast.success(tenant ? "Tenant updated" : "Tenant created");
+    toast.success(tenant ? t("toastUpdated") : t("toastCreated"));
     onDone();
     router.refresh();
   }
@@ -80,11 +84,11 @@ export function TenantForm({ currentUserId, isSuperAdmin, propertyHolders, tenan
             name="admin_id"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Property Holder</FormLabel>
+                <FormLabel>{t("fieldOwner")}</FormLabel>
                 <SearchableSelect
                   value={field.value}
                   onChange={field.onChange}
-                  placeholder="Assign an owner…"
+                  placeholder={t("assignOwnerPlaceholder")}
                   options={propertyHolders.map((holder) => ({ value: holder.id, label: holder.full_name }))}
                 />
                 <FormMessage />
@@ -98,9 +102,9 @@ export function TenantForm({ currentUserId, isSuperAdmin, propertyHolders, tenan
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Name</FormLabel>
+                <FormLabel>{t("fieldName")}</FormLabel>
                 <FormControl>
-                  <Input placeholder="e.g. Sara Al Mansoori" {...field} />
+                  <Input placeholder={t("namePlaceholder")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -111,9 +115,9 @@ export function TenantForm({ currentUserId, isSuperAdmin, propertyHolders, tenan
             name="organization_name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Organization</FormLabel>
+                <FormLabel>{t("fieldOrganization")}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Optional" {...field} />
+                  <Input placeholder={tCommon("optional")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -126,9 +130,9 @@ export function TenantForm({ currentUserId, isSuperAdmin, propertyHolders, tenan
             name="phone"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Phone</FormLabel>
+                <FormLabel>{t("fieldPhone")}</FormLabel>
                 <FormControl>
-                  <Input placeholder="+971 5X XXX XXXX" {...field} />
+                  <Input placeholder={t("phonePlaceholder")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -139,9 +143,9 @@ export function TenantForm({ currentUserId, isSuperAdmin, propertyHolders, tenan
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Email</FormLabel>
+                <FormLabel>{t("fieldEmail")}</FormLabel>
                 <FormControl>
-                  <Input type="email" placeholder="Optional" {...field} />
+                  <Input type="email" placeholder={tCommon("optional")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -153,9 +157,9 @@ export function TenantForm({ currentUserId, isSuperAdmin, propertyHolders, tenan
           name="purpose"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Purpose</FormLabel>
+              <FormLabel>{t("fieldPurpose")}</FormLabel>
               <FormControl>
-                <Input placeholder="e.g. Residential, Retail lease" {...field} />
+                <Input placeholder={t("purposePlaceholder")} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -167,12 +171,12 @@ export function TenantForm({ currentUserId, isSuperAdmin, propertyHolders, tenan
             name="id_doc_type"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>ID Document</FormLabel>
+                <FormLabel>{t("fieldIdDoc")}</FormLabel>
                 <SearchableSelect
                   value={field.value}
                   onChange={field.onChange}
-                  placeholder="Select type…"
-                  options={Object.entries(ID_DOC_LABELS).map(([value, label]) => ({ value, label }))}
+                  placeholder={t("selectIdDocType")}
+                  options={Object.keys(ID_DOC_LABELS).map((value) => ({ value, label: tIdDocTypes(value) }))}
                 />
                 <FormMessage />
               </FormItem>
@@ -183,9 +187,9 @@ export function TenantForm({ currentUserId, isSuperAdmin, propertyHolders, tenan
             name="id_doc_number"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>ID Document Number</FormLabel>
+                <FormLabel>{t("fieldIdDocNumber")}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Optional" {...field} />
+                  <Input placeholder={tCommon("optional")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -195,7 +199,7 @@ export function TenantForm({ currentUserId, isSuperAdmin, propertyHolders, tenan
         <DialogFooter>
           <Button type="submit" disabled={loading}>
             {loading && <Loader2 className="size-4 animate-spin" />}
-            {tenant ? "Save changes" : "Save Tenant"}
+            {tenant ? t("saveChanges") : t("saveTenant")}
           </Button>
         </DialogFooter>
       </form>

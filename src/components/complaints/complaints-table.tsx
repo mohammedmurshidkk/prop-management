@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { DataTable, type DataTableColumn } from "@/components/data-table";
@@ -20,13 +21,16 @@ interface ComplaintsTableProps {
 }
 
 export function ComplaintsTable({ data, properties, units, tenants, caretakers }: ComplaintsTableProps) {
+  const t = useTranslations("complaints");
+  const tCommon = useTranslations("common");
+  const tStatuses = useTranslations("statuses");
   const [addOpen, setAddOpen] = React.useState(false);
   const [viewing, setViewing] = React.useState<ComplaintRow | null>(null);
 
   const columns: DataTableColumn<ComplaintRow>[] = [
     {
       key: "description",
-      header: "Complaint",
+      header: t("columnComplaint"),
       render: (row) => (
         <div>
           <div className="line-clamp-1 font-medium">{row.description}</div>
@@ -37,10 +41,10 @@ export function ComplaintsTable({ data, properties, units, tenants, caretakers }
         </div>
       ),
     },
-    { key: "tenant", header: "Tenant", render: (row) => row.tenantName ?? "—" },
-    { key: "caretaker", header: "Caretaker", render: (row) => row.caretakerName ?? "Unassigned" },
-    { key: "reported_on", header: "Reported", render: (row) => formatDate(row.reported_on) },
-    { key: "status", header: "Status", render: (row) => <StatusBadge status={row.status} /> },
+    { key: "tenant", header: t("columnTenant"), render: (row) => row.tenantName ?? "—" },
+    { key: "caretaker", header: t("columnCaretaker"), render: (row) => row.caretakerName ?? t("unassigned") },
+    { key: "reported_on", header: t("columnReported"), render: (row) => formatDate(row.reported_on) },
+    { key: "status", header: t("columnStatus"), render: (row) => <StatusBadge status={row.status} /> },
   ];
 
   return (
@@ -50,31 +54,31 @@ export function ComplaintsTable({ data, properties, units, tenants, caretakers }
         columns={columns}
         getRowId={(row) => row.id}
         searchKeys={["description", "propertyName", "unitName", "tenantName"]}
-        searchPlaceholder="Search complaints…"
+        searchPlaceholder={t("searchPlaceholder")}
         filters={[
           {
             key: "status",
-            label: "Status",
+            label: tCommon("status"),
             options: [
-              { value: "open", label: "Open" },
-              { value: "in_progress", label: "In Progress" },
-              { value: "resolved", label: "Resolved" },
-              { value: "closed", label: "Closed" },
+              { value: "open", label: tStatuses("open") },
+              { value: "in_progress", label: tStatuses("in_progress") },
+              { value: "resolved", label: tStatuses("resolved") },
+              { value: "closed", label: tStatuses("closed") },
             ],
           },
         ]}
-        emptyMessage="No complaints logged yet."
+        emptyMessage={t("emptyMessage")}
         onRowClick={(row) => setViewing(row)}
         toolbarRight={
           <Dialog open={addOpen} onOpenChange={setAddOpen}>
             <DialogTrigger asChild>
               <Button>
-                <Plus className="size-4" /> Log Complaint
+                <Plus className="size-4" /> {t("addTitle")}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Log Complaint</DialogTitle>
+                <DialogTitle>{t("addTitle")}</DialogTitle>
               </DialogHeader>
               <ComplaintForm properties={properties} units={units} tenants={tenants} onDone={() => setAddOpen(false)} />
             </DialogContent>

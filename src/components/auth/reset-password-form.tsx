@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { CheckCircle2, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -20,6 +21,7 @@ import { resetPasswordSchema, type ResetPasswordValues } from "@/lib/validations
 
 export function ResetPasswordForm() {
   const router = useRouter();
+  const t = useTranslations("auth.resetPassword");
   const [ready, setReady] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -66,8 +68,8 @@ export function ResetPasswordForm() {
           <CheckCircle2 className="size-6" />
         </div>
         <div>
-          <h2 className="text-xl font-semibold">Password updated</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Redirecting you to the dashboard…</p>
+          <h2 className="text-xl font-semibold">{t("updatedTitle")}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{t("redirecting")}</p>
         </div>
       </div>
     );
@@ -76,8 +78,8 @@ export function ResetPasswordForm() {
   if (!ready) {
     return (
       <div className="space-y-2 text-center text-sm text-muted-foreground">
-        <p>Validating your reset link…</p>
-        <p>If this doesn&apos;t update, the link may have expired — request a new one from the login page.</p>
+        <p>{t("validating")}</p>
+        <p>{t("expiredHint")}</p>
       </div>
     );
   }
@@ -85,8 +87,8 @@ export function ResetPasswordForm() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight">Set a new password</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Choose a strong password for your account.</p>
+        <h2 className="text-2xl font-semibold tracking-tight">{t("title")}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{t("chooseStrongPassword")}</p>
       </div>
 
       <Form {...form}>
@@ -96,7 +98,7 @@ export function ResetPasswordForm() {
             name="password"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>New password</FormLabel>
+                <FormLabel>{t("password")}</FormLabel>
                 <FormControl>
                   <Input type="password" autoComplete="new-password" {...field} />
                 </FormControl>
@@ -109,7 +111,7 @@ export function ResetPasswordForm() {
             name="confirmPassword"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Confirm password</FormLabel>
+                <FormLabel>{t("confirmPassword")}</FormLabel>
                 <FormControl>
                   <Input type="password" autoComplete="new-password" {...field} />
                 </FormControl>
@@ -122,7 +124,7 @@ export function ResetPasswordForm() {
 
           <Button type="submit" className="w-full" disabled={loading}>
             {loading && <Loader2 className="size-4 animate-spin" />}
-            Update password
+            {loading ? t("submitting") : t("submit")}
           </Button>
         </form>
       </Form>

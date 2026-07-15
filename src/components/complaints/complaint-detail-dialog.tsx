@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
@@ -25,6 +26,8 @@ interface ComplaintDetailDialogProps {
 
 export function ComplaintDetailDialog({ complaint, caretakers, onDone }: ComplaintDetailDialogProps) {
   const router = useRouter();
+  const t = useTranslations("complaints");
+  const tStatuses = useTranslations("statuses");
   const [loading, setLoading] = React.useState(false);
 
   const form = useForm<ComplaintUpdateValues>({
@@ -51,10 +54,10 @@ export function ComplaintDetailDialog({ complaint, caretakers, onDone }: Complai
     setLoading(false);
 
     if (error) {
-      toast.error("Couldn't update complaint", { description: error.message });
+      toast.error(t("errorUpdateComplaint"), { description: error.message });
       return;
     }
-    toast.success("Complaint updated");
+    toast.success(t("toastUpdated"));
     onDone();
     router.refresh();
   }
@@ -62,7 +65,7 @@ export function ComplaintDetailDialog({ complaint, caretakers, onDone }: Complai
   return (
     <DialogContent>
       <DialogHeader>
-        <DialogTitle>Complaint</DialogTitle>
+        <DialogTitle>{t("detailTitle")}</DialogTitle>
       </DialogHeader>
 
       <div className="space-y-1 rounded-lg border bg-muted/30 p-3 text-sm">
@@ -70,8 +73,10 @@ export function ComplaintDetailDialog({ complaint, caretakers, onDone }: Complai
           <span className="font-medium">{complaint.propertyName}{complaint.unitName ? ` — ${complaint.unitName}` : ""}</span>
           <StatusBadge status={complaint.status} />
         </div>
-        {complaint.tenantName && <div className="text-muted-foreground">Reported by {complaint.tenantName}</div>}
-        <div className="text-muted-foreground">Reported {formatDate(complaint.reported_on)}</div>
+        {complaint.tenantName && (
+          <div className="text-muted-foreground">{t("reportedBy", { name: complaint.tenantName })}</div>
+        )}
+        <div className="text-muted-foreground">{t("reportedPrefix", { date: formatDate(complaint.reported_on) })}</div>
         <p className="pt-1">{complaint.description}</p>
       </div>
 
@@ -82,15 +87,12 @@ export function ComplaintDetailDialog({ complaint, caretakers, onDone }: Complai
             name="status"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Status</FormLabel>
+                <FormLabel>{t("fieldStatus")}</FormLabel>
                 <SearchableSelect
                   value={field.value}
                   onChange={field.onChange}
-                  placeholder="Select status…"
-                  options={COMPLAINT_STATUSES.map((s) => ({
-                    value: s,
-                    label: s.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" "),
-                  }))}
+                  placeholder={t("selectStatus")}
+                  options={COMPLAINT_STATUSES.map((s) => ({ value: s, label: tStatuses(s) }))}
                 />
                 <FormMessage />
               </FormItem>
@@ -101,11 +103,11 @@ export function ComplaintDetailDialog({ complaint, caretakers, onDone }: Complai
             name="caretaker_id"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Assign Caretaker</FormLabel>
+                <FormLabel>{t("fieldCaretaker")}</FormLabel>
                 <SearchableSelect
                   value={field.value}
                   onChange={field.onChange}
-                  placeholder="Unassigned"
+                  placeholder={t("unassigned")}
                   options={caretakers.map((c) => ({ value: c.id, label: c.full_name }))}
                 />
                 <FormMessage />
@@ -117,9 +119,9 @@ export function ComplaintDetailDialog({ complaint, caretakers, onDone }: Complai
             name="notes"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Notes</FormLabel>
+                <FormLabel>{t("fieldNotes")}</FormLabel>
                 <FormControl>
-                  <Textarea rows={3} placeholder="Internal notes…" {...field} />
+                  <Textarea rows={3} placeholder={t("internalNotesPlaceholder")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -128,7 +130,7 @@ export function ComplaintDetailDialog({ complaint, caretakers, onDone }: Complai
           <DialogFooter>
             <Button type="submit" disabled={loading}>
               {loading && <Loader2 className="size-4 animate-spin" />}
-              Save changes
+              {t("saveChanges")}
             </Button>
           </DialogFooter>
         </form>

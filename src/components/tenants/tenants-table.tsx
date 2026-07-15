@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { MoreHorizontal, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,6 +41,9 @@ interface TenantsTableProps {
 
 export function TenantsTable({ data, currentUserId, isSuperAdmin, propertyHolders, vacantUnits }: TenantsTableProps) {
   const router = useRouter();
+  const t = useTranslations("tenants");
+  const tCommon = useTranslations("common");
+  const tStatuses = useTranslations("statuses");
   const [addOpen, setAddOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<TenantRow | null>(null);
   const [confirmTarget, setConfirmTarget] = React.useState<
@@ -55,17 +59,17 @@ export function TenantsTable({ data, currentUserId, isSuperAdmin, propertyHolder
     setConfirmTarget(null);
 
     if (error) {
-      toast.error("Couldn't update status", { description: error.message });
+      toast.error(t("errorUpdateStatus"), { description: error.message });
       return;
     }
-    toast.success(nextStatus === "active" ? "Tenant activated" : "Tenant marked inactive");
+    toast.success(nextStatus === "active" ? t("toastActivated") : t("toastDeactivated"));
     router.refresh();
   }
 
   const columns: DataTableColumn<TenantRow>[] = [
     {
       key: "name",
-      header: "Name",
+      header: t("columnName"),
       render: (row) => (
         <div className="flex items-center gap-3">
           <Avatar className="size-8">
@@ -78,18 +82,18 @@ export function TenantsTable({ data, currentUserId, isSuperAdmin, propertyHolder
         </div>
       ),
     },
-    { key: "phone", header: "Phone", render: (row) => row.phone || "—" },
-    { key: "email", header: "Email", render: (row) => row.email || "—" },
+    { key: "phone", header: t("columnPhone"), render: (row) => row.phone || "—" },
+    { key: "email", header: t("columnEmail"), render: (row) => row.email || "—" },
     {
       key: "agreements",
-      header: "Agreements",
-      render: (row) => (row.activeAgreementCount > 0 ? `${row.activeAgreementCount} active` : "—"),
+      header: t("columnAgreements"),
+      render: (row) => (row.activeAgreementCount > 0 ? t("agreementsActive", { count: row.activeAgreementCount }) : "—"),
     },
-    { key: "status", header: "Status", render: (row) => <StatusBadge status={row.status} /> },
+    { key: "status", header: t("columnStatus"), render: (row) => <StatusBadge status={row.status} /> },
     {
       key: "actions",
       header: "",
-      className: "text-right",
+      className: "text-end",
       render: (row) => (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -98,17 +102,17 @@ export function TenantsTable({ data, currentUserId, isSuperAdmin, propertyHolder
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => setEditing(row)}>Edit</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setEditing(row)}>{tCommon("edit")}</DropdownMenuItem>
             {row.status === "inactive" ? (
               <DropdownMenuItem onClick={() => setConfirmTarget({ row, action: "activate" })}>
-                Activate
+                {tCommon("activate")}
               </DropdownMenuItem>
             ) : (
               <DropdownMenuItem
                 variant="destructive"
                 onClick={() => setConfirmTarget({ row, action: "deactivate" })}
               >
-                Make inactive
+                {tCommon("deactivate")}
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>
@@ -124,28 +128,28 @@ export function TenantsTable({ data, currentUserId, isSuperAdmin, propertyHolder
         columns={columns}
         getRowId={(row) => row.id}
         searchKeys={["name", "email", "phone", "organization_name"]}
-        searchPlaceholder="Search tenants…"
+        searchPlaceholder={t("searchPlaceholder")}
         filters={[
           {
             key: "status",
-            label: "Status",
+            label: tCommon("status"),
             options: [
-              { value: "active", label: "Active" },
-              { value: "inactive", label: "Inactive" },
+              { value: "active", label: tStatuses("active") },
+              { value: "inactive", label: tStatuses("inactive") },
             ],
           },
         ]}
-        emptyMessage="No tenants yet. Add one to get started."
+        emptyMessage={t("emptyMessage")}
         toolbarRight={
           <Dialog open={addOpen} onOpenChange={setAddOpen}>
             <DialogTrigger asChild>
               <Button>
-                <Plus className="size-4" /> Add Tenant
+                <Plus className="size-4" /> {t("addTitle")}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Add Tenant</DialogTitle>
+                <DialogTitle>{t("addTitle")}</DialogTitle>
               </DialogHeader>
               <TenantForm
                 currentUserId={currentUserId}
@@ -166,8 +170,8 @@ export function TenantsTable({ data, currentUserId, isSuperAdmin, propertyHolder
             </DialogHeader>
             <Tabs defaultValue="details">
               <TabsList>
-                <TabsTrigger value="details">Details</TabsTrigger>
-                <TabsTrigger value="agreements">Agreements</TabsTrigger>
+                <TabsTrigger value="details">{t("tabDetails")}</TabsTrigger>
+                <TabsTrigger value="agreements">{t("tabAgreements")}</TabsTrigger>
               </TabsList>
               <TabsContent value="details" className="mt-4">
                 <TenantForm
@@ -189,14 +193,14 @@ export function TenantsTable({ data, currentUserId, isSuperAdmin, propertyHolder
       <ConfirmDialog
         open={!!confirmTarget}
         onOpenChange={(open) => !open && setConfirmTarget(null)}
-        title={confirmTarget?.action === "activate" ? "Activate tenant?" : "Make tenant inactive?"}
+        title={confirmTarget?.action === "activate" ? t("activateTitle") : t("deactivateTitle")}
         description={
           confirmTarget?.action === "activate"
-            ? `${confirmTarget?.row.name} will be marked active again.`
-            : `${confirmTarget?.row.name} will be marked inactive. Existing agreements are untouched.`
+            ? t("activateDescription", { name: confirmTarget?.row.name ?? "" })
+            : t("deactivateDescription", { name: confirmTarget?.row.name ?? "" })
         }
         variant={confirmTarget?.action === "activate" ? "info" : "warning"}
-        confirmLabel={confirmTarget?.action === "activate" ? "Activate" : "Make inactive"}
+        confirmLabel={confirmTarget?.action === "activate" ? tCommon("activate") : tCommon("deactivate")}
         loading={confirmLoading}
         onConfirm={() => {
           if (confirmTarget) toggleStatus(confirmTarget.row, confirmTarget.action === "activate" ? "active" : "inactive");

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { FileText, Image as ImageIcon, Loader2, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
@@ -34,6 +35,7 @@ export function MediaUploader({
   accept,
   emptyText,
 }: MediaUploaderProps) {
+  const t = useTranslations("media");
   const [files, setFiles] = React.useState(initialFiles);
   const [uploading, setUploading] = React.useState(false);
   const [pendingLabel, setPendingLabel] = React.useState("");
@@ -42,7 +44,7 @@ export function MediaUploader({
   async function handleUpload(fileList: FileList | null) {
     if (!fileList || fileList.length === 0) return;
     if (withLabel && !pendingLabel.trim()) {
-      toast.error("Add a document label first (e.g. NOC, Tax Certificate)");
+      toast.error(t("addLabelFirst"));
       return;
     }
 
@@ -54,7 +56,7 @@ export function MediaUploader({
       const { error: uploadError } = await supabase.storage.from("property-media").upload(storagePath, file);
 
       if (uploadError) {
-        toast.error(`Couldn't upload ${file.name}`, { description: uploadError.message });
+        toast.error(t("uploadErrorFile", { file: file.name }), { description: uploadError.message });
         continue;
       }
 
@@ -70,7 +72,7 @@ export function MediaUploader({
         .single();
 
       if (insertError || !data) {
-        toast.error(`Couldn't save ${file.name}`);
+        toast.error(t("saveErrorFile", { file: file.name }));
         continue;
       }
 
@@ -87,7 +89,7 @@ export function MediaUploader({
     await supabase.storage.from("property-media").remove([file.storage_path]);
     const { error } = await supabase.from(table).delete().eq("id", file.id);
     if (error) {
-      toast.error("Couldn't remove file");
+      toast.error(t("removeError"));
       return;
     }
     setFiles((prev) => prev.filter((f) => f.id !== file.id));
@@ -123,7 +125,7 @@ export function MediaUploader({
       <div className="flex flex-col gap-2 sm:flex-row">
         {withLabel && (
           <Input
-            placeholder="Label (e.g. NOC, Tax Certificate)"
+            placeholder={t("labelPlaceholder")}
             value={pendingLabel}
             onChange={(e) => setPendingLabel(e.target.value)}
             className="sm:max-w-[220px]"
@@ -137,7 +139,7 @@ export function MediaUploader({
           className="w-full sm:w-auto"
         >
           {uploading ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}
-          Upload
+          {t("upload")}
         </Button>
         <input
           ref={inputRef}

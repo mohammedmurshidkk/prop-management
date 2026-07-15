@@ -42,9 +42,10 @@ export async function getCaretakerProfiles(supabase: SupabaseClient<Database>): 
 
 export interface AssignmentOption {
   id: string;
-  label: string;
   propertyId: string | null;
   unitId: string | null;
+  propertyName: string | null;
+  unitName: string | null;
 }
 
 export async function getAssignmentOptions(supabase: SupabaseClient<Database>): Promise<AssignmentOption[]> {
@@ -56,17 +57,19 @@ export async function getAssignmentOptions(supabase: SupabaseClient<Database>): 
   const propertyRows = (propertiesRes.data ?? []) as unknown as { id: string; name: string }[];
   const propertyOptions: AssignmentOption[] = propertyRows.map((p) => ({
     id: `property:${p.id}`,
-    label: `${p.name} (whole property)`,
     propertyId: p.id,
     unitId: null,
+    propertyName: p.name,
+    unitName: null,
   }));
 
   const unitRows = (unitsRes.data ?? []) as unknown as { id: string; name: string; property_id: string; properties: { name: string } | null }[];
   const unitOptions: AssignmentOption[] = unitRows.map((u) => ({
     id: `unit:${u.id}`,
-    label: `${u.name} — ${u.properties?.name ?? "Unit"}`,
     propertyId: null,
     unitId: u.id,
+    propertyName: u.properties?.name ?? null,
+    unitName: u.name,
   }));
 
   return [...propertyOptions, ...unitOptions];

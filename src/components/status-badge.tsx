@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -33,12 +34,15 @@ function toLabel(status: string) {
 }
 
 export function StatusBadge({ status, className }: { status: string; className?: string }) {
+  const t = useTranslations("statuses");
+  const label = t.has(status) ? t(status) : toLabel(status);
+
   return (
     <Badge
       variant="outline"
       className={cn("capitalize font-medium", STATUS_STYLES[status] ?? "bg-muted text-muted-foreground", className)}
     >
-      {toLabel(status)}
+      {label}
     </Badge>
   );
 }

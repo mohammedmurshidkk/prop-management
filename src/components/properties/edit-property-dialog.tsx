@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PropertyForm } from "@/components/properties/property-form";
@@ -17,6 +18,7 @@ interface EditPropertyDialogProps {
 }
 
 export function EditPropertyDialog({ property, isSuperAdmin, propertyHolders, onDone }: EditPropertyDialogProps) {
+  const t = useTranslations("properties");
   const [photos, setPhotos] = React.useState<MediaFile[] | null>(null);
   const [docs, setDocs] = React.useState<MediaFile[] | null>(null);
 
@@ -41,9 +43,9 @@ export function EditPropertyDialog({ property, isSuperAdmin, propertyHolders, on
       </DialogHeader>
       <Tabs defaultValue="details">
         <TabsList>
-          <TabsTrigger value="details">Details</TabsTrigger>
-          <TabsTrigger value="photos">Photos</TabsTrigger>
-          <TabsTrigger value="docs">Documents</TabsTrigger>
+          <TabsTrigger value="details">{t("tabDetails")}</TabsTrigger>
+          <TabsTrigger value="photos">{t("tabPhotos")}</TabsTrigger>
+          <TabsTrigger value="docs">{t("tabDocs")}</TabsTrigger>
         </TabsList>
         <TabsContent value="details" className="mt-4">
           <PropertyForm
@@ -62,7 +64,7 @@ export function EditPropertyDialog({ property, isSuperAdmin, propertyHolders, on
               parentId={property.id}
               initialFiles={photos}
               accept="image/*"
-              emptyText="No photos uploaded yet."
+              emptyText={t("noPhotosYet")}
             />
           )}
         </TabsContent>
@@ -75,7 +77,7 @@ export function EditPropertyDialog({ property, isSuperAdmin, propertyHolders, on
               initialFiles={docs}
               withLabel
               accept=".pdf,.jpg,.jpeg,.png"
-              emptyText="No documents uploaded yet (e.g. NOC, Tax Certificate)."
+              emptyText={t("noDocsYet")}
             />
           )}
         </TabsContent>

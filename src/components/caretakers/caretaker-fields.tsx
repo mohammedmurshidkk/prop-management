@@ -2,6 +2,7 @@
 
 import { useFieldArray, type ArrayPath, type Control, type FieldValues, type Path } from "react-hook-form";
 import { Plus, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -13,6 +14,9 @@ interface CaretakerFieldsProps<T extends FieldValues> {
 }
 
 export function CaretakerFields<T extends FieldValues>({ control }: CaretakerFieldsProps<T>) {
+  const t = useTranslations("caretakers");
+  const tCommon = useTranslations("common");
+  const tIdDocTypes = useTranslations("idDocTypes");
   const { fields, append, remove } = useFieldArray({
     control,
     name: "previous_experience" as ArrayPath<T>,
@@ -25,9 +29,9 @@ export function CaretakerFields<T extends FieldValues>({ control }: CaretakerFie
         name={"phone" as Path<T>}
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Phone</FormLabel>
+            <FormLabel>{t("fieldPhone")}</FormLabel>
             <FormControl>
-              <Input placeholder="+971 5X XXX XXXX" {...field} />
+              <Input placeholder={t("phonePlaceholder")} {...field} />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -39,7 +43,7 @@ export function CaretakerFields<T extends FieldValues>({ control }: CaretakerFie
           name={"date_of_birth" as Path<T>}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Date of Birth</FormLabel>
+              <FormLabel>{t("fieldDob")}</FormLabel>
               <FormControl>
                 <Input type="date" {...field} />
               </FormControl>
@@ -52,12 +56,12 @@ export function CaretakerFields<T extends FieldValues>({ control }: CaretakerFie
           name={"id_doc_type" as Path<T>}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>ID Document</FormLabel>
+              <FormLabel>{t("fieldIdDoc")}</FormLabel>
               <SearchableSelect
                 value={field.value}
                 onChange={field.onChange}
-                placeholder="Select type…"
-                options={Object.entries(ID_DOC_LABELS).map(([value, label]) => ({ value, label }))}
+                placeholder={t("selectIdDocType")}
+                options={Object.keys(ID_DOC_LABELS).map((value) => ({ value, label: tIdDocTypes(value) }))}
               />
               <FormMessage />
             </FormItem>
@@ -69,9 +73,9 @@ export function CaretakerFields<T extends FieldValues>({ control }: CaretakerFie
         name={"id_doc_number" as Path<T>}
         render={({ field }) => (
           <FormItem>
-            <FormLabel>ID Document Number</FormLabel>
+            <FormLabel>{t("fieldIdDocNumber")}</FormLabel>
             <FormControl>
-              <Input placeholder="Optional" {...field} />
+              <Input placeholder={tCommon("optional")} {...field} />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -80,7 +84,7 @@ export function CaretakerFields<T extends FieldValues>({ control }: CaretakerFie
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <FormLabel>Previous Experience</FormLabel>
+          <FormLabel>{t("fieldExperience")}</FormLabel>
           <Button
             type="button"
             variant="outline"
@@ -94,10 +98,10 @@ export function CaretakerFields<T extends FieldValues>({ control }: CaretakerFie
               } as never)
             }
           >
-            <Plus className="size-3.5" /> Add
+            <Plus className="size-3.5" /> {t("addExperience")}
           </Button>
         </div>
-        {fields.length === 0 && <p className="text-sm text-muted-foreground">None added.</p>}
+        {fields.length === 0 && <p className="text-sm text-muted-foreground">{t("noneAdded")}</p>}
         {fields.map((field, index) => (
           <div key={field.id} className="grid grid-cols-[1fr_1fr_auto_auto_auto] items-end gap-2 rounded-lg border p-2">
             <FormField
@@ -105,7 +109,7 @@ export function CaretakerFields<T extends FieldValues>({ control }: CaretakerFie
               name={`previous_experience.${index}.position` as Path<T>}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs">Position</FormLabel>
+                  <FormLabel className="text-xs">{t("fieldPosition")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -117,7 +121,7 @@ export function CaretakerFields<T extends FieldValues>({ control }: CaretakerFie
               name={`previous_experience.${index}.workplace` as Path<T>}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs">Workplace</FormLabel>
+                  <FormLabel className="text-xs">{t("fieldWorkplace")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -129,7 +133,7 @@ export function CaretakerFields<T extends FieldValues>({ control }: CaretakerFie
               name={`previous_experience.${index}.from_year` as Path<T>}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs">From</FormLabel>
+                  <FormLabel className="text-xs">{t("fieldFromShort")}</FormLabel>
                   <FormControl>
                     <Input type="number" className="w-20" {...field} />
                   </FormControl>
@@ -141,7 +145,7 @@ export function CaretakerFields<T extends FieldValues>({ control }: CaretakerFie
               name={`previous_experience.${index}.to_year` as Path<T>}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs">To</FormLabel>
+                  <FormLabel className="text-xs">{t("fieldToShort")}</FormLabel>
                   <FormControl>
                     <Input type="number" className="w-20" {...field} />
                   </FormControl>
